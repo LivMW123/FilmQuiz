@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <title>Film Quiz</title>
+	<style>
+
+body {
+    font-family: 'Trebuchet MS', sans-serif;
+    background-color: #0d0d0d;
+    color: white;
+}
+
+header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    background: linear-gradient(200deg, #6a00ff, #a020f0, #3b0a75);
+    text-align: center;
+    padding: 20px;
+    box-shadow: 0px 0px 20px purple;
+}
+
+h1 {
+    font-size: 55px;
+    margin: 0;
+    text-transform: uppercase;
+    transform: skewX(-10deg);
+    letter-spacing: 3px;
+    font-family: "Times New Roman", serif;
+    color: white;
+}
+
+
+.content {
+    padding: 30px;
+}
+
+
+
+h2 {
+    color: #d9b3ff;
+    font-family: "Times New Roman", serif;
+}
+
+p {
+    transition: 0.9s;
+}
+
+p:hover {
+    color: #d9b3ff;
+}
+
+
+input,
+select {
+    padding: 10px;
+    margin-top: 10px;
+    margin-bottom: 15px;
+    width: 250px;
+    border-radius: 8px;
+    border: 2px solid purple;
+    background-color: #1a1a1a;
+    color: white;
+    font-size: 15px;
+}
+
+
+
+button {
+    padding: 12px 20px;
+    margin: 10px 5px;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(90deg, purple, #6a00ff);
+    color: white;
+    font-size: 15px;
+    cursor: pointer;
+    transition: 0.9s;
+}
+
+button:hover {
+    background: linear-gradient(90deg, #bb86fc, purple);
+    transform: scale(1.05);
+}
+
+
+
+#result,
+#favoriteResult,
+#movieRecommendation {
+    margin-top: 20px;
+    font-size: 22px;
+    color: #d9b3ff;
+    font-weight: bold;
+}
+
+
+hr {
+    border: 1px solid purple;
+    margin-top: 40px;
+    margin-bottom: 40px;
+}
+
+</style>
+</head>
+<body>
+
+<h1>Gissa filmens betyg!!</h1>
+
+<p id="movieQuestion"></p>
+
+<input type="number" id="guess" step="0.1" min="0" max="10">
+<button onclick="checkAnswer()">Kolla svar</button>
+<button onclick="nextMovie()">Nästa film</button>
+
+<p id="result"></p>
+
+<script>
+
+let movies = [
+    {
+        name: "Shawshank Redemption",
+        score: 9.3
+    },
+    {
+        name: "Cars 1",
+        score: 7.2
+    },
+    {
+        name: "Titanic",
+        score: 7.9
+    }
+];
+
+let currentMovie = 0;
+
+
+showMovie();
+
+function showMovie() {
+    document.getElementById("movieQuestion").innerHTML =
+        'Hur mycket tror du att filmen <strong>' +
+        movies[currentMovie].name +
+        '</strong> har i betyg (0–10)?';
+
+    document.getElementById("guess").value = "";
+    document.getElementById("result").innerText = "";
+}
+
+function checkAnswer() {
+
+    let correctScore = movies[currentMovie].score;
+    let userGuess = parseFloat(document.getElementById("guess").value);
+
+    if (isNaN(userGuess)) { // 
+        document.getElementById("result").innerText = "Skriv in ett nummer!";
+        return;
+    }
+
+    let difference = Math.abs(correctScore - userGuess);
+
+    let message = "Du var " + difference.toFixed(1) + " ifrån rätt svar,";
+
+    if (difference === 0) {
+        message = "Exakt rätt!";
+    } else if (difference <= 0.5) {
+        message += " Super nära!";
+    } else if (difference <= 1) {
+        message += " Bra gissat!";
+    } else {
+        message += " Det var inte så nära";
+    }
+
+    document.getElementById("result").innerText = message;
+}
+
+function nextMovie() {
+
+    currentMovie++;
+
+
+    if (currentMovie >= movies.length) {
+        document.getElementById("movieQuestion").innerText =
+            "Du har svarat på alla filmer!";
+        
+        document.getElementById("result").innerText = "";
+        
+        return;
+    }
+
+    showMovie();
+}
+
+</script>
+<hr>
+
+<h2>Favoritfilm</h2>
+
+<input type="text" id="favoriteMovie" placeholder="Skriv din favoritfilm">
+<button onclick="saveFavoriteMovie()">Skicka svar</button>
+
+<p id="favoriteResult"></p>
+
+<script>
+// Sparar alla svar
+let favoriteMovies = [];
+
+function saveFavoriteMovie() {
+
+    let movieName = document.getElementById("favoriteMovie").value;
+
+    if (movieName === "") {
+        document.getElementById("favoriteResult").innerText =
+            "Skriv en film!";
+        return;
+    }
+
+    favoriteMovies.push(movieName);
+
+
+    let count = 0;
+
+    for (let i = 0; i < favoriteMovies.length; i++) {
+
+        if (favoriteMovies[i].toLowerCase() === movieName.toLowerCase()) {
+            count++;
+        }
+    }
+
+    document.getElementById("favoriteResult").innerText =
+        count + " person(er) svarade: " + movieName;
+
+    // Töm input-rutan
+    document.getElementById("favoriteMovie").value = "";
+}
+</script>
+
+<h1>Vilken film passar dig?</h1>
+
+
+<p>1. Vilken genre gillar du mest?</p>
+
+<select id="genre">
+    <option value="skräck">Skräck</option>
+    <option value="romans">Romans</option>
+    <option value="action">Action</option>
+</select>
+
+
+<p>2. Vill du ha en gammal eller ny film?</p>
+
+<select id="age">
+    <option value="gammal">Gammal</option>
+    <option value="ny">Ny</option>
+</select>
+
+
+<p>3. Vill du ha en sorglig film?</p>
+
+<select id="sad">
+    <option value="ja">Ja</option>
+    <option value="nej">Nej</option>
+</select>
+
+
+<p>4. Vill du ha mycket action?</p>
+
+<select id="explosions">
+    <option value="ja">Ja</option>
+    <option value="nej">Nej</option>
+</select>
+
+
+<p>5. Ska filmen vara familjevänlig?</p>
+
+<select id="family">
+    <option value="ja">Ja</option>
+    <option value="nej">Nej</option>
+</select>
+
+<br><br>
+
+<button onclick="recommendMovie()">Få filmtips</button>
+
+<h2 id="movieRecommendation"></h2>
+
+<script>
+
+function recommendMovie() {
+
+    let genre = document.getElementById("genre").value;
+    let age = document.getElementById("age").value;
+    let sad = document.getElementById("sad").value;
+    let explosions = document.getElementById("explosions").value;
+    let family = document.getElementById("family").value;
+
+    let movie = "";
+
+
+    if (genre === "skräck") {
+
+        if (age === "ny") {
+            movie = "Smile";
+        } else {
+            movie = "The Shining";
+        }
+
+    }
+
+
+    else if (genre === "romans") {
+
+        if (sad === "ja") {
+            movie = "Titanic";
+        } else {
+            movie = "The Notebook";
+        }
+
+    }
+
+
+    else if (genre === "action") {
+
+        if (explosions === "ja") {
+            movie = "Mad Max: Fury Road";
+        } else {
+            movie = "John Wick";
+        }
+
+    }
+
+
+    if (family === "ja") {
+
+        if (genre === "action") {
+            movie = "Cars 1";
+        }
+
+        if (genre === "romans") {
+            movie = "Beauty and the Beast";
+        }
+
+        if (genre === "skräck") {
+            movie = "Coraline";
+        }
+    }
+
+document.getElementById("movieRecommendation").innerText =
+    "Du borde se: " + movie;
+
+}
+
+</script>
+</body>
+</html>
